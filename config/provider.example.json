@@ -1,0 +1,100 @@
+{
+  "_note": "PLACEHOLDER mapping. Paths, body keys and response field paths below are illustrative and MUST be replaced with the exact values from your aggregator's API reference (sandbox first). Everything the engine needs is listed under each endpoint's 'fields'.",
+
+  "base_url": "https://sandbox.your-aggregator.example",
+  "timeout": "20s",
+  "auth": {
+    "header": "Authorization",
+    "prefix": "Bearer ",
+    "token_env": "PROVIDER_TOKEN"
+  },
+  "not_found": {
+    "http_status": [404],
+    "field": "message_code",
+    "values": ["not_found", "invalid_id_number", "no_record_found"]
+  },
+
+  "endpoints": {
+    "pan": {
+      "path": "/api/v1/pan/verify",
+      "body": { "id_number": "{{id}}" },
+      "success": { "field": "success", "values": ["true"] },
+      "fields": {
+        "name": "data.full_name",
+        "status": { "path": "data.status", "map": { "valid": "VALID", "E": "VALID", "invalid": "INVALID", "X": "DEACTIVATED" } },
+        "category": "data.category",
+        "aadhaar_linked": "data.aadhaar_linked"
+      }
+    },
+
+    "gst": {
+      "path": "/api/v1/corporate/gstin",
+      "body": { "id_number": "{{id}}" },
+      "success": { "field": "success", "values": ["true"] },
+      "fields": {
+        "legal_name": "data.legal_name",
+        "trade_name": "data.business_name",
+        "status": "data.gstin_status",
+        "constitution": "data.constitution_of_business",
+        "address": "data.address",
+        "registered_on": "data.date_of_registration"
+      }
+    },
+
+    "udyam": {
+      "path": "/api/v1/corporate/udyam",
+      "body": { "id_number": "{{id}}" },
+      "fields": {
+        "enterprise_name": "data.enterprise_name",
+        "type": "data.enterprise_type",
+        "status": { "path": "data.status", "default": "Active" },
+        "state": "data.state",
+        "major_activity": "data.major_activity"
+      }
+    },
+
+    "iec": {
+      "path": "/api/v1/corporate/iec",
+      "body": { "id_number": "{{id}}" },
+      "fields": {
+        "firm_name": "data.firm_name",
+        "pan": "data.pan",
+        "status": "data.iec_status"
+      }
+    },
+
+    "digilocker_init": {
+      "path": "/api/v1/digilocker/initialize",
+      "body": { "redirect_url": "{{redirect_url}}", "scope": "aadhaar" },
+      "fields": { "ref": "data.client_id", "url": "data.url" }
+    },
+
+    "aadhaar": {
+      "method": "GET",
+      "path": "/api/v1/digilocker/download-aadhaar/{{id}}",
+      "fields": {
+        "name": "data.aadhaar_xml_data.full_name",
+        "dob": "data.aadhaar_xml_data.dob",
+        "gender": "data.aadhaar_xml_data.gender",
+        "state": "data.aadhaar_xml_data.address.state",
+        "aadhaar_number": "data.aadhaar_xml_data.masked_aadhaar"
+      }
+    },
+
+    "ocr.pan_business": {
+      "path": "/api/v1/ocr/pan",
+      "multipart": { "file_field": "file" },
+      "fields": { "id_number": "data.pan_number", "name": "data.name", "confidence": "data.confidence" }
+    },
+    "ocr.pan_personal": {
+      "path": "/api/v1/ocr/pan",
+      "multipart": { "file_field": "file" },
+      "fields": { "id_number": "data.pan_number", "name": "data.name", "confidence": "data.confidence" }
+    },
+    "ocr": {
+      "path": "/api/v1/ocr/document",
+      "multipart": { "file_field": "file", "fields": { "document_type": "{{doc_type}}" } },
+      "fields": { "id_number": "data.id_number", "name": "data.name", "confidence": "data.confidence" }
+    }
+  }
+}
